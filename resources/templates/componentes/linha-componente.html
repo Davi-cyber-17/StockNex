@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+<!-- Fragmento: uma linha da tabela de componentes (usado em /componentes, normal e agrupado) -->
+<table>
+    <tbody>
+    <tr th:fragment="linha(item)">
+        <td class="col-selecao"><input type="checkbox" class="sel-item" name="ids" th:value="${item.id}" form="formLote"
+                                       aria-label="Selecionar componente"></td>
+        <td class="codigo" th:text="${item.codigo}"></td>
+        <td><strong th:text="${item.nome}"></strong><small class="subtexto" th:text="${item.fabricante}"></small>
+            <small class="subtexto etiqueta-categoria" th:if="${item.categoria != null}"
+                   th:text="'Categoria: ' + ${item.categoria.nome}"></small>
+        </td>
+        <td th:text="${item.localizacao}"></td>
+        <td class="num qtd" th:text="${item.quantidade}"></td>
+        <td class="num" th:text="${item.estoqueMinimo}"></td>
+        <td class="num" th:text="${item.estoqueMaximo}"></td>
+        <td><span class="status"
+                  th:classappend="${item.statusEstoque == 'Adequado' ? ' status-ok' : (item.statusEstoque == 'Abaixo do mínimo' ? ' status-baixo' : ' status-alto')}"
+                  th:text="${item.statusEstoque}"></span></td>
+        <td class="acoes">
+            <div class="acoes-grupo"><a th:href="@{/componentes/{id}(id=${item.id})}">Detalhes</a><a
+                    th:href="@{/componentes/editar/{id}(id=${item.id})}"><svg
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" />
+                <path d="M13.5 6.5l4 4" />
+            </svg>Editar</a>
+                <form th:action="@{/componentes/excluir/{id}(id=${item.id})}" method="post"
+                      onsubmit="return confirm('Deseja realmente excluir este componente?')"><button type="submit"
+                                                                                                     class="link-excluir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                                                                                               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+                </svg>Excluir</button></form>
+            </div>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+
+</html>

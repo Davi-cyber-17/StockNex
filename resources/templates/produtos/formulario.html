@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' | StockNex'">Produto | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container container-form"><a class="voltar" th:href="@{/produtos}">← Voltar para produtos</a>
+    <section class="painel formulario-painel">
+        <div class="painel-topo">
+            <div><span class="sobretitulo">PRODUÇÃO</span>
+                <h1 th:text="${titulo}">Novo produto</h1>
+                <p>Informe o nome e, se quiser, uma descrição. Os itens da BOM são cadastrados depois.</p>
+            </div>
+        </div>
+        <form th:action="@{/produtos/salvar}" th:object="${produto}" method="post" class="form-grid">
+            <input type="hidden" th:field="*{id}">
+            <div class="campo"><label for="nome">Nome do produto *</label><input id="nome" type="text" th:field="*{nome}"
+                                                                                 placeholder="Ex.: Placa controladora v2"><small class="erro-campo" th:errors="*{nome}"></small></div>
+            <div class="campo"><label for="descricao">Descrição</label><input id="descricao" type="text"
+                                                                              th:field="*{descricao}" placeholder="Informações adicionais"><small class="erro-campo"
+                                                                                                                                                  th:errors="*{descricao}"></small></div>
+            <div class="acoes-form campo-largo"><a class="botao secundario" th:href="@{/produtos}">Cancelar</a><button
+                    class="botao primario" type="submit">Salvar produto</button></div>
+        </form>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+</body>
+
+</html>

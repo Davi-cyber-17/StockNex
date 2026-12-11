@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etiquetas para impressão | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+    <style th:if="${termica}" th:inline="css">
+        @page { size: [[${largura}]]mm [[${altura}]]mm; margin: 0; }
+    </style>
+    <style th:unless="${termica}">
+        @page { size: A4; margin: 8mm; }
+    </style>
+</head>
+
+<body class="pagina-etiquetas">
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="folha-impressao">
+    <div class="barra-impressao sem-impressao">
+        <a class="botao secundario" th:href="${voltar}">← Voltar às opções</a>
+        <span class="contador-selecao" th:text="${#lists.size(etiquetas)} + ' etiqueta(s)'"></span>
+        <button type="button" class="botao primario" id="botaoImprimir" onclick="window.print()">Imprimir</button>
+    </div>
+    <div class="folha" th:classappend="${termica ? 'folha-termica' : 'folha-a4'}">
+        <div class="etiqueta" th:each="e : ${etiquetas}"
+             th:classappend="${conteudo == 'QR' ? 'etiqueta-so-qr' : (conteudo == 'BARRAS' ? 'etiqueta-so-barras' : '')}"
+             th:style="${termica} ? |width:${largura}mm;height:${altura}mm;--alt:${altura}mm| : null">
+            <div class="etiqueta-topo">
+                <div class="etiqueta-qr" th:if="${e.qrSvg() != null}" th:utext="${e.qrSvg()}"></div>
+                <div class="etiqueta-textos">
+                    <strong th:text="${e.codigo()}"></strong>
+                    <span th:text="${e.nome()}"></span>
+                    <small th:text="${e.local()}"></small>
+                    <small class="etiqueta-aviso" th:if="${e.aviso() != null}" th:text="${e.aviso()}"></small>
+                </div>
+            </div>
+            <div class="etiqueta-barras" th:if="${e.barrasSvg() != null}" th:utext="${e.barrasSvg()}"></div>
+        </div>
+    </div>
+</main>
+</body>
+
+</html>

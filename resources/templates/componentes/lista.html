@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Componentes | StockNex</title>
+  <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+  <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+  <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+  <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+  <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container">
+  <section class="cabecalho">
+    <div><span class="sobretitulo">INVENTÁRIO</span>
+      <h1>Componentes eletrônicos</h1>
+      <p>Cadastre, localize e acompanhe os níveis de estoque.</p>
+    </div>
+    <div class="cabecalho-acoes"><a class="botao secundario" th:href="@{/almoxarifado}">Almoxarifado</a><a
+            class="botao secundario" th:href="@{/categorias}">Categorias</a><a class="botao secundario"
+                                                                               th:href="@{/fornecedores}">Fornecedores</a><a class="botao secundario"
+                                                                                                                             th:href="@{/valor-estoque}">Valor em estoque</a><a class="botao secundario"
+                                                                                                                                                                                th:href="@{/produtos}">Produtos / BOM</a><a class="botao secundario"
+                                                                                                                                                                                                                            th:href="@{/inventarios}">Inventários</a><a class="botao secundario"
+                                                                                                                                                                                                                                                                        th:href="@{/relatorios}">Relatórios</a><a class="botao secundario"
+                                                                                                                                                                                                                                                                                                                  th:href="@{/leitor}">Leitor</a><a
+            class="botao primario" th:href="@{/componentes/novo}">＋ Novo componente</a></div>
+  </section>
+  <div th:if="${sucesso}" class="alerta sucesso" th:text="${sucesso}"></div>
+  <div th:if="${erro}" class="alerta erro" th:text="${erro}"></div>
+  <div class="alerta aviso" th:if="${inventariosVencidos != null and !#lists.isEmpty(inventariosVencidos)}">
+    <div>
+      <strong th:text="${#lists.size(inventariosVencidos)} + ' inventário(s) vencido(s): '"></strong>
+      <th:block th:each="inv, st : ${inventariosVencidos}"><a th:href="@{/inventarios/{id}(id=${inv.id})}"
+                                                              th:text="${inv.nome} + ' (' + ${inv.dataPrevistaFormatada} + ')'"></a><span th:unless="${st.last}">, </span>
+      </th:block>
+    </div>
+  </div>
+  <!-- Resumo da última ação em lote -->
+  <div class="alerta" th:if="${resultadoLote != null}"
+       th:classappend="${#lists.isEmpty(resultadoLote.bloqueados())} ? 'sucesso' : 'aviso'">
+    <div>
+      <strong th:text="${resultadoLote.acao()} + ': ' + ${resultadoLote.alterados()} + ' componente(s) '
+          + (${resultadoLote.acao() == 'Excluir'} ? 'excluído(s).' : 'alterado(s).')"></strong>
+      <span th:unless="${#lists.isEmpty(resultadoLote.bloqueados())}"
+            th:text="${#lists.size(resultadoLote.bloqueados())} + ' bloqueado(s), sem alteração:'"></span>
+      <ul class="lista-simples" th:unless="${#lists.isEmpty(resultadoLote.bloqueados())}">
+        <li th:each="b : ${resultadoLote.bloqueados()}"
+            th:text="${b.codigo()} + ' — ' + ${b.nome()} + ': ' + ${b.motivo()}"></li>
+      </ul>
+    </div>
+  </div>
+  <section class="resumo">
+    <div class="resumo-card"><span class="resumo-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"
+                                                                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="6" width="12" height="12" rx="2" />
+            <rect x="9.5" y="9.5" width="5" height="5" rx=".8" />
+            <path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" />
+          </svg></span>
+      <div class="resumo-corpo"><span class="resumo-rotulo">Total de componentes cadastrados</span><strong
+              th:text="${total}">0</strong></div>
+    </div>
+    <div class="resumo-card"><span class="resumo-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"
+                                                                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+            <circle cx="12" cy="10" r="2.4" />
+          </svg></span>
+      <div class="resumo-corpo"><span class="resumo-rotulo">Controle de localização</span><strong>Ativo</strong></div>
+    </div>
+  </section>
+  <section class="painel">
+    <div class="painel-topo">
+      <div>
+        <h2>Lista de componentes</h2>
+        <p>Consulte os itens cadastrados no sistema.</p>
+      </div>
+      <form class="busca" th:action="@{/componentes}" method="get"><input type="hidden" name="categoriaId" th:if="${categoriaId != null}"
+                                                                          th:value="${categoriaId}"><input type="hidden" name="agrupar" value="true" th:if="${agrupar}"><input type="search" name="busca"
+                                                                                                                                                                               placeholder="Buscar por código ou nome..." th:value="${busca}"><button class="botao secundario"
+                                                                                                                                                                                                                                                      type="submit">Buscar</button></form>
+    </div>
+    <form class="filtros-categoria" th:action="@{/componentes}" method="get">
+      <input type="hidden" name="busca" th:value="${busca}">
+      <div class="filtro-campo"><label for="filtroCategoria">Categoria</label>
+        <select id="filtroCategoria" name="categoriaId">
+          <option value="">Todas as categorias</option>
+          <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nome}"
+                  th:selected="${categoriaId != null and categoriaId == cat.id}"></option>
+        </select>
+      </div>
+      <label class="filtro-check"><input type="checkbox" name="agrupar" value="true" th:checked="${agrupar}">
+        Agrupar por categoria</label>
+      <button class="botao secundario" type="submit">Filtrar</button>
+      <a class="botao secundario" th:if="${categoriaId != null or agrupar}"
+         th:href="@{/componentes(busca=${busca})}">Limpar filtro</a>
+    </form>
+    <p class="dica-atalhos">Atalhos: <kbd>/</kbd> buscar • <kbd>N</kbd> novo componente • <kbd>?</kbd> ajuda</p>
+    <div class="ajuda-atalhos" id="ajudaAtalhos" hidden>
+      <strong>Atalhos de teclado</strong>
+      <ul>
+        <li><kbd>/</kbd> leva o cursor para a busca</li>
+        <li><kbd>N</kbd> abre o cadastro de um novo componente</li>
+        <li><kbd>?</kbd> mostra ou esconde esta ajuda</li>
+      </ul>
+      <small>Os atalhos ficam desativados enquanto você digita em um campo de texto.</small>
+    </div>
+    <!-- As caixas de seleção das linhas apontam para este formulário (atributo form="formLote") -->
+    <form id="formLote" class="barra-lote" th:action="@{/componentes/lote/confirmar}" method="post">
+      <span class="contador-selecao" id="contadorSelecao">0 selecionado(s)</span>
+      <button class="botao secundario botao-pequeno" type="submit" name="acao" value="local"
+              data-requer-selecao>Mudar local</button>
+      <button class="botao secundario botao-pequeno" type="submit" name="acao" value="categoria"
+              data-requer-selecao>Mudar categoria</button>
+      <button class="botao secundario botao-pequeno" type="submit" th:formaction="@{/etiquetas/opcoes}"
+              formmethod="get" data-requer-selecao>Imprimir etiquetas</button>
+      <button class="botao secundario botao-pequeno botao-perigo" type="submit" name="acao" value="excluir"
+              data-requer-selecao>Excluir selecionados</button>
+    </form>
+    <div class="tabela-wrap">
+      <table class="tabela-componentes">
+        <thead>
+        <tr>
+          <th class="col-selecao"><input type="checkbox" id="selecionarTodos"
+                                         aria-label="Selecionar todos os componentes da lista"></th>
+          <th>Código</th>
+          <th>Componente</th>
+          <th>Localização</th>
+          <th class="num">Qtd. atual</th>
+          <th class="num">Mínimo</th>
+          <th class="num">Máximo</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+        </thead>
+        <tbody>
+        <th:block th:unless="${agrupar}">
+          <th:block th:each="item : ${componentes}">
+            <tr th:replace="~{componentes/linha-componente :: linha(${item})}"></tr>
+          </th:block>
+        </th:block>
+        <th:block th:if="${agrupar}">
+          <th:block th:each="grupo : ${grupos}">
+            <tr class="linha-grupo">
+              <td colspan="9"><span th:text="${grupo.key}"></span> <small
+                      th:text="'(' + ${#lists.size(grupo.value)} + ')'"></small></td>
+            </tr>
+            <th:block th:each="item : ${grupo.value}">
+              <tr th:replace="~{componentes/linha-componente :: linha(${item})}"></tr>
+            </th:block>
+          </th:block>
+        </th:block>
+        <tr th:if="${#lists.isEmpty(componentes)}">
+          <td colspan="9" class="vazio">Nenhum componente encontrado. Clique em “Novo componente” para começar.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+<script th:src="@{/js/lista-componentes.js}" defer></script>
+</body>
+
+</html>

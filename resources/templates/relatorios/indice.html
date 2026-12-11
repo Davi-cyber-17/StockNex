@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatórios | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container">
+    <a class="voltar" th:href="@{/componentes}">← Voltar para componentes</a>
+    <section class="cabecalho">
+        <div><span class="sobretitulo">RELATÓRIOS</span>
+            <h1>Relatórios e gráficos</h1>
+            <p>Veja na tela e exporte para PDF ou Excel.</p>
+        </div>
+    </section>
+    <div th:if="${erro}" class="alerta erro" th:text="${erro}"></div>
+
+    <section class="cartoes-relatorio">
+        <a class="cartao-relatorio" th:each="t : ${tipos}" th:href="@{/relatorios/{slug}(slug=${t.slug})}">
+            <strong th:text="${t.titulo}">Relatório</strong>
+            <span th:text="${t.descricao}"></span>
+            <small th:if="${t.usaPeriodo}">Com filtro de período</small>
+        </a>
+        <a class="cartao-relatorio cartao-relatorio-destaque" th:href="@{/graficos}">
+            <strong>Gráficos</strong>
+            <span>Estoque por categoria, itens mais movimentados e consumo por mês.</span>
+        </a>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+</body>
+
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo inventário | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container container-form"><a class="voltar" th:href="@{/inventarios}">← Voltar para inventários</a>
+    <section class="painel formulario-painel">
+        <div class="painel-topo">
+            <div><span class="sobretitulo">ESTOQUE</span>
+                <h1 th:text="${titulo}">Novo inventário</h1>
+                <p>O inventário pontual já começa a contagem. O periódico fica agendado e se repete ao ser fechado.</p>
+            </div>
+        </div>
+        <form th:action="@{/inventarios/salvar}" th:object="${inventario}" method="post" class="form-grid">
+            <div class="alerta erro campo-largo" th:if="${#fields.hasGlobalErrors()}">
+                <span th:each="e : ${#fields.globalErrors()}" th:text="${e}"></span></div>
+
+            <div class="campo campo-largo"><label for="nome">Nome do inventário *</label><input id="nome" type="text"
+                                                                                                th:field="*{nome}" placeholder="Ex.: Contagem geral de dezembro"><small class="erro-campo"
+                                                                                                                                                                        th:errors="*{nome}"></small></div>
+
+            <div class="campo"><label for="tipo">Tipo *</label><select id="tipo" name="tipo">
+                <option th:each="t : ${tipos}" th:value="${t.name()}" th:text="${t.rotulo}"
+                        th:selected="${inventario.tipo == t}"></option>
+            </select><small class="erro-campo" th:errors="*{tipo}"></small></div>
+
+            <div class="campo" id="bloco-periodico"><label for="periodicidade">Periodicidade *</label><select
+                    id="periodicidade" name="periodicidade">
+                <option th:each="p : ${periodicidades}" th:value="${p.name()}" th:text="${p.rotulo}"
+                        th:selected="${inventario.periodicidade == p}"></option>
+            </select></div>
+
+            <div class="campo" id="bloco-data"><label for="dataPrevista">Data prevista do primeiro inventário *</label><input
+                    id="dataPrevista" name="dataPrevista" type="date" th:value="${inventario.dataPrevista}"></div>
+
+            <div class="campo"><label for="escopo">Quais componentes? *</label><select id="escopo" name="escopo">
+                <option th:each="e : ${escopos}" th:value="${e.name()}" th:text="${e.rotulo}"
+                        th:selected="${inventario.escopo == e}"></option>
+            </select><small class="erro-campo" th:errors="*{escopo}"></small></div>
+
+            <div class="campo" id="bloco-setor"><label for="setorId">Setor *</label><select id="setorId" name="setorId">
+                <option value="">— Escolha o setor —</option>
+                <option th:each="s : ${setores}" th:value="${s.id}" th:text="${s.nome}"
+                        th:selected="${setorId != null and setorId == s.id}"></option>
+            </select><small class="ajuda">Entram só os componentes que têm gaveta dentro do setor.</small></div>
+
+            <div class="campo" id="bloco-categoria"><label for="categoriaId">Categoria *</label><select id="categoriaId"
+                                                                                                        name="categoriaId">
+                <option value="">— Escolha a categoria —</option>
+                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"
+                        th:selected="${categoriaId != null and categoriaId == c.id}"></option>
+            </select></div>
+
+            <div class="acoes-form campo-largo"><a class="botao secundario" th:href="@{/inventarios}">Cancelar</a><button
+                    class="botao primario" type="submit">Criar inventário</button></div>
+        </form>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+<script>
+    // Mostra só os campos que fazem sentido para o tipo e o escopo escolhidos
+    (function () {
+        var tipo = document.getElementById('tipo');
+        var escopo = document.getElementById('escopo');
+        function atualizar() {
+            var periodico = tipo.value === 'PERIODICO';
+            document.getElementById('bloco-periodico').hidden = !periodico;
+            document.getElementById('bloco-data').hidden = !periodico;
+            document.getElementById('bloco-setor').hidden = escopo.value !== 'SETOR';
+            document.getElementById('bloco-categoria').hidden = escopo.value !== 'CATEGORIA';
+        }
+        tipo.addEventListener('change', atualizar);
+        escopo.addEventListener('change', atualizar);
+        atualizar();
+    })();
+</script>
+</body>
+
+</html>

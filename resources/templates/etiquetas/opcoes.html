@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etiquetas | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container container-form">
+    <a class="voltar" th:href="@{/componentes}">← Voltar para componentes</a>
+    <section class="painel formulario-painel">
+        <div class="painel-topo">
+            <div><span class="sobretitulo">ETIQUETAS</span>
+                <h1>Imprimir etiquetas</h1>
+                <p th:text="${#lists.size(componentes)} + ' componente(s) selecionado(s). Escolha o formato e o conteúdo.'"></p>
+            </div>
+        </div>
+        <div th:if="${erro}" class="alerta erro" th:text="${erro}"></div>
+
+        <form th:action="@{/etiquetas/imprimir}" method="get" class="form-grid" id="formEtiquetas">
+            <input type="hidden" name="ids" th:each="c : ${componentes}" th:value="${c.id}">
+
+            <div class="campo"><label for="formato">Formato *</label><select id="formato" name="formato">
+                <option value="A4">Folha A4 (24 etiquetas por folha)</option>
+                <option value="TERMICA">Impressora térmica (uma etiqueta por página)</option>
+            </select></div>
+
+            <div class="campo" id="blocoTamanho"><label for="tamanho">Tamanho da etiqueta térmica *</label><select
+                    id="tamanho" name="tamanho">
+                <option th:each="t : ${tamanhos}" th:value="${t}" th:text="${t.replace('x', ' × ')} + ' mm'"
+                        th:selected="${t == '50x30'}"></option>
+            </select></div>
+
+            <div class="campo"><label for="conteudo">Conteúdo *</label><select id="conteudo" name="conteudo">
+                <option value="AMBOS">QR code e código de barras</option>
+                <option value="QR">Só QR code</option>
+                <option value="BARRAS">Só código de barras</option>
+            </select></div>
+
+            <div class="campo"><label for="copias">Cópias de cada item *</label><input id="copias" name="copias"
+                                                                                       type="number" min="1" max="50" step="1" value="1"></div>
+
+            <div class="campo campo-largo" id="blocoEndereco"><label for="endereco">Endereço do sistema (para o QR code)</label><input
+                    id="endereco" name="endereco" type="text" th:value="${enderecoSugerido}" autocomplete="off"><small class="ajuda">O QR abre a tela do item neste
+                endereço. Para ler no celular, troque <strong>localhost</strong> pelo IP do computador na rede (ex.:
+                http://192.168.0.10:8080). O valor fica salvo neste navegador.</small></div>
+
+            <div class="campo-largo">
+                <h2 class="titulo-vinculo">Componentes selecionados</h2>
+                <ul class="lista-simples">
+                    <li th:each="c : ${componentes}" th:text="${c.codigo} + ' — ' + ${c.nome}"></li>
+                </ul>
+            </div>
+
+            <div class="acoes-form campo-largo"><a class="botao secundario" th:href="@{/componentes}">Cancelar</a><button
+                    class="botao primario" type="submit">Gerar etiquetas</button></div>
+        </form>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+<script th:src="@{/js/etiquetas.js}" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${produto.nome} + ' | BOM | StockNex'">BOM | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container">
+    <a class="voltar" th:href="@{/produtos}">← Voltar para produtos</a>
+    <section class="cabecalho">
+        <div><span class="sobretitulo">LISTA DE MATERIAIS (BOM)</span>
+            <h1 th:text="${produto.nome}">Produto</h1>
+            <p th:text="${produto.descricao != null and !produto.descricao.isBlank() ? produto.descricao : 'Componentes que entram em cada unidade montada.'}"></p>
+        </div>
+    </section>
+    <div th:if="${sucesso}" class="alerta sucesso" th:text="${sucesso}"></div>
+    <div th:if="${erro}" class="alerta erro" th:text="${erro}"></div>
+
+    <section class="cartoes-valor cartoes-bom">
+        <div class="cartao-valor destaque">
+            <span>Dá para montar com o estoque atual</span>
+            <strong th:if="${calculo.temItens()}" th:text="${calculo.unidadesPossiveis()} + ' unidade(s)'">0 unidade(s)</strong>
+            <strong th:unless="${calculo.temItens()}">—</strong>
+            <small th:if="${calculo.temItens()}"
+                   th:text="'Componente limitante: ' + ${calculo.limitante().codigo} + ' — ' + ${calculo.limitante().nome}"></small>
+            <small th:unless="${calculo.temItens()}">Cadastre os itens da BOM abaixo para calcular.</small>
+        </div>
+        <div class="cartao-valor">
+            <span>Montar unidades</span>
+            <form class="form-montagem" method="post" th:action="@{/produtos/{id}/montar(id=${produto.id})}"
+                  onsubmit="return confirm('Montar ' + this.unidades.value + ' unidade(s)? O estoque dos componentes será baixado.')">
+                <div class="filtro-campo"><label for="unidades">Quantidade de unidades</label><input id="unidades"
+                                                                                                     name="unidades" type="number" min="1" step="1" value="1" th:disabled="${!calculo.temItens()}"></div>
+                <button class="botao primario" type="submit" th:disabled="${!calculo.temItens()}">Montar</button>
+            </form>
+            <small>Baixa todos os itens de uma vez. Se faltar estoque de algum, nada é baixado.</small>
+        </div>
+    </section>
+
+    <section class="painel">
+        <div class="painel-topo">
+            <div>
+                <h2>Itens da BOM</h2>
+                <p>Quantidade de cada componente em UMA unidade do produto.</p>
+            </div>
+        </div>
+        <div class="tabela-wrap">
+            <table class="tabela-vinculos">
+                <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Componente</th>
+                    <th>Qtd. por unidade</th>
+                    <th class="num">Estoque atual</th>
+                    <th class="num">Dá para montar</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="i : ${calculo.itens()}">
+                    <td class="codigo" th:text="${i.item().componente.codigo}"></td>
+                    <td><strong th:text="${i.item().componente.nome}"></strong>
+                        <span class="selo-limitante" th:if="${i.limitante()}">Limitante</span></td>
+                    <td><input type="number" name="quantidade" min="1" step="1" th:form="${'item' + i.item().id}"
+                               th:value="${i.item().quantidade}" aria-label="Quantidade por unidade"></td>
+                    <td class="num qtd" th:text="${i.estoque()}"></td>
+                    <td class="num qtd" th:text="${i.possiveis()}"></td>
+                    <td class="acoes">
+                        <div class="acoes-grupo">
+                            <form th:id="${'item' + i.item().id}" method="post"
+                                  th:action="@{/produtos/{pid}/itens/atualizar/{iid}(pid=${produto.id},iid=${i.item().id})}">
+                                <button type="submit" class="botao secundario botao-pequeno">Salvar</button></form>
+                            <form method="post"
+                                  th:action="@{/produtos/{pid}/itens/remover/{iid}(pid=${produto.id},iid=${i.item().id})}"
+                                  onsubmit="return confirm('Remover este item da BOM?')">
+                                <button type="submit" class="link-excluir">Remover</button></form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:unless="${calculo.temItens()}">
+                    <td colspan="6" class="vazio">Nenhum item na BOM. Adicione os componentes abaixo.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 class="titulo-vinculo">Adicionar item</h3>
+        <p class="ajuda" th:if="${#lists.isEmpty(componentes)}">Todos os componentes cadastrados já estão nesta BOM
+            (ou ainda não há componentes).</p>
+        <form class="form-vinculo" method="post" th:unless="${#lists.isEmpty(componentes)}"
+              th:action="@{/produtos/{id}/itens/adicionar(id=${produto.id})}">
+            <div class="filtro-campo"><label for="novoComponente">Componente *</label><select id="novoComponente"
+                                                                                              name="componenteId">
+                <option value="">— Escolha o componente —</option>
+                <option th:each="c : ${componentes}" th:value="${c.id}" th:text="${c.codigo} + ' — ' + ${c.nome}"></option>
+            </select></div>
+            <div class="filtro-campo"><label for="novaQuantidade">Qtd. por unidade *</label><input id="novaQuantidade"
+                                                                                                   type="number" name="quantidade" min="1" step="1" value="1"></div>
+            <button class="botao primario" type="submit">Adicionar</button>
+        </form>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+</body>
+
+</html>

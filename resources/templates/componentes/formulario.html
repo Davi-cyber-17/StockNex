@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${titulo} + ' | StockNex'">Componente | StockNex</title>
+  <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+  <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+  <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+  <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+  <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container container-form"><a class="voltar" th:href="@{/componentes}">← Voltar para componentes</a>
+  <section class="painel formulario-painel">
+    <div class="painel-topo">
+      <div><span class="sobretitulo">CADASTRO</span>
+        <h1 th:text="${titulo}">Novo componente</h1>
+        <p>Preencha os dados básicos para identificar e localizar o item.</p>
+      </div>
+    </div>
+    <form th:action="@{/componentes/salvar}" th:object="${componente}" method="post" class="form-grid">
+      <input type="hidden" th:field="*{id}">
+      <div class="campo"><label for="codigo">Código interno *</label><input id="codigo" type="text"
+                                                                            th:field="*{codigo}" placeholder="Ex.: COMP-0001"><small class="erro-campo" th:errors="*{codigo}"></small>
+      </div>
+      <div class="campo"><label for="nome">Nome do componente *</label><input id="nome" type="text" th:field="*{nome}"
+                                                                              placeholder="Ex.: Resistor 10K"><small class="erro-campo" th:errors="*{nome}"></small></div>
+      <div class="campo"><label for="fabricante">Fabricante</label><input id="fabricante" type="text"
+                                                                          th:field="*{fabricante}" placeholder="Ex.: Yageo"><small class="erro-campo"
+                                                                                                                                   th:errors="*{fabricante}"></small></div>
+      <div class="campo"><label for="descricao">Descrição</label><input id="descricao" type="text"
+                                                                        th:field="*{descricao}" placeholder="Informações adicionais"><small class="erro-campo"
+                                                                                                                                            th:errors="*{descricao}"></small></div>
+      <div class="campo campo-largo"><label for="categoriaId">Categoria</label><select id="categoriaId"
+                                                                                       name="categoriaId">
+        <option value="">— Sem categoria —</option>
+        <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nome}"
+                th:selected="${componente.categoria != null and componente.categoria.id == cat.id}"></option>
+      </select><small class="ajuda">Opcional. Ex.: Resistor, Capacitor, CI.</small></div>
+      <div class="campo campo-largo"><label for="gavetaId">Gaveta (localização estruturada)</label><select
+              id="gavetaId" name="gavetaId">
+        <option value="">— Sem gaveta (usar só o texto abaixo) —</option>
+        <option th:each="g : ${gavetas}" th:value="${g.id}" th:text="${g.caminho}"
+                th:selected="${componente.gaveta != null and componente.gaveta.id == g.id}"></option>
+      </select><small class="ajuda">Opcional. Ao escolher, a localização abaixo é preenchida automaticamente e
+        continua editável.</small></div>
+      <div class="campo campo-largo"><label for="localizacao">Localização física *</label><input id="localizacao"
+                                                                                                 type="text" th:field="*{localizacao}" placeholder="Ex.: Setor A / Estante 02 / Gaveta 15"><small
+              class="ajuda">Informe setor, estante, prateleira ou gaveta.</small><small class="erro-campo"
+                                                                                        th:errors="*{localizacao}"></small></div>
+      <div class="campo campo-largo"><label for="precoUnitario">Preço unitário (R$)</label><input id="precoUnitario"
+                                                                                                  name="precoUnitario" type="number" min="0" step="any" placeholder="Ex.: 0.25"
+                                                                                                  th:value="${componente.precoUnitario != null ? componente.precoUnitario.stripTrailingZeros().toPlainString() : ''}"><small
+              class="ajuda">Opcional. Se ficar vazio, vale o preço do fornecedor preferencial.</small><small
+              class="erro-campo" th:errors="*{precoUnitario}"></small></div>
+      <div class="separador campo-largo"><span class="separador-icone" aria-hidden="true"><svg viewBox="0 0 24 24"
+                                                                                               fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+            </svg></span>
+        <div>
+          <h3>Controle de estoque</h3>
+          <p>Defina a quantidade disponível e os limites para acompanhamento.</p>
+        </div>
+      </div>
+      <div class="campo campo-terco"><label for="quantidade">Quantidade atual *</label><input id="quantidade"
+                                                                                              type="number" min="0" th:field="*{quantidade}"><small class="erro-campo" th:errors="*{quantidade}"></small>
+      </div>
+      <div class="campo campo-terco"><label for="estoqueMinimo">Estoque mínimo *</label><input id="estoqueMinimo"
+                                                                                               type="number" min="0" th:field="*{estoqueMinimo}"><small class="erro-campo"
+                                                                                                                                                        th:errors="*{estoqueMinimo}"></small></div>
+      <div class="campo campo-terco"><label for="estoqueMaximo">Estoque máximo *</label><input id="estoqueMaximo"
+                                                                                               type="number" min="0" th:field="*{estoqueMaximo}"><small class="erro-campo"
+                                                                                                                                                        th:errors="*{estoqueMaximo}"></small></div>
+      <div class="acoes-form campo-largo"><a class="botao secundario" th:href="@{/componentes}">Cancelar</a><button
+              class="botao primario" type="submit">Salvar componente</button></div>
+    </form>
+  </section>
+  <th:block th:if="${componente.id != null}">
+    <div th:replace="~{componentes/fornecedores-painel :: painel}"></div>
+  </th:block>
+  <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+<script>
+  // Preenche a "Localização física" com o caminho da gaveta escolhida.
+  // Só preenche se o campo estiver vazio ou ainda tiver o texto automático anterior,
+  // então um texto digitado por você nunca é sobrescrito.
+  (function () {
+    var select = document.getElementById('gavetaId');
+    var campo = document.getElementById('localizacao');
+    if (!select || !campo) return;
+    var ultimoAutomatico = '';
+    select.addEventListener('change', function () {
+      if (!select.value) return;
+      var caminho = select.options[select.selectedIndex].text;
+      if (campo.value.trim() === '' || campo.value === ultimoAutomatico) {
+        campo.value = caminho;
+        ultimoAutomatico = caminho;
+      }
+    });
+  })();
+</script>
+</body>
+
+</html>

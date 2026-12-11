@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almoxarifado | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container">
+    <a class="voltar" th:href="@{/componentes}">← Voltar para componentes</a>
+    <section class="cabecalho">
+        <div><span class="sobretitulo">ALMOXARIFADO</span>
+            <h1>Mapa do almoxarifado</h1>
+            <p>Veja onde cada componente está guardado: setor, estante, prateleira e gaveta.</p>
+        </div>
+        <div class="cabecalho-acoes"><a class="botao secundario" th:href="@{/setores}">Setores</a><a
+                class="botao secundario" th:href="@{/estantes}">Estantes</a><a class="botao secundario"
+                                                                               th:href="@{/prateleiras}">Prateleiras</a><a class="botao secundario" th:href="@{/gavetas}">Gavetas</a></div>
+    </section>
+    <section class="painel">
+        <p class="vazio" th:if="${#lists.isEmpty(setores)}">Nenhum setor cadastrado. Comece criando um setor.</p>
+        <div class="mapa-setor" th:each="s : ${setores}">
+            <h2 th:text="${s.setor().nome}">Setor</h2>
+            <p class="mapa-vazio" th:if="${#lists.isEmpty(s.estantes())}">Este setor ainda não tem estantes.</p>
+            <div class="mapa-estantes">
+                <div class="mapa-estante" th:each="e : ${s.estantes()}">
+                    <h3 th:text="${e.estante().nome}">Estante</h3>
+                    <p class="mapa-vazio" th:if="${#lists.isEmpty(e.prateleiras())}">Sem prateleiras.</p>
+                    <div class="mapa-prateleira" th:each="p : ${e.prateleiras()}">
+                        <h4 th:text="${p.prateleira().nome}">Prateleira</h4>
+                        <p class="mapa-vazio" th:if="${#lists.isEmpty(p.gavetas())}">Sem gavetas.</p>
+                        <div class="mapa-gavetas">
+                            <div class="mapa-gaveta" th:each="g : ${p.gavetas()}"
+                                 th:classappend="${#lists.isEmpty(g.componentes()) ? 'mapa-gaveta-vazia' : ''}">
+                                <strong th:text="${g.gaveta().nome}">Gaveta</strong>
+                                <small class="subtexto" th:if="${#lists.isEmpty(g.componentes())}">Vazia</small>
+                                <ul th:unless="${#lists.isEmpty(g.componentes())}">
+                                    <li th:each="c : ${g.componentes()}"><a th:href="@{/componentes/editar/{id}(id=${c.id})}"><span
+                                            class="codigo" th:text="${c.codigo}"></span> <span th:text="${c.nome}"></span> <span
+                                            class="mapa-qtd" th:text="'(' + ${c.quantidade} + ')'"></span></a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="ajuda" th:if="${semGaveta > 0}"
+           th:text="${semGaveta} + ' componente(s) ainda usam apenas o texto de localização e não aparecem no mapa.'"></p>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+</body>
+
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valor em estoque | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container">
+    <a class="voltar" th:href="@{/componentes}">← Voltar para componentes</a>
+    <section class="cabecalho">
+        <div><span class="sobretitulo">ESTOQUE</span>
+            <h1>Valor em estoque</h1>
+            <p>Quantidade × preço unitário de cada componente. Itens sem preço aparecem como “sem preço” e não entram no
+                total.</p>
+        </div>
+    </section>
+
+    <div class="alerta aviso" th:if="${resumo.itensSemPreco() > 0}"
+         th:text="${resumo.itensSemPreco()} + ' item(ns) sem preço não entram no total. Informe o preço unitário no componente ou vincule um fornecedor preferencial com preço.'">
+    </div>
+
+    <section class="cartoes-valor">
+        <div class="cartao-valor destaque">
+            <span>Valor total em estoque</span>
+            <strong th:text="${resumo.valorTotalFormatado()}">R$ 0,00</strong>
+            <small th:text="'Soma de ' + ${resumo.itensComPreco()} + ' item(ns) com preço'"></small>
+        </div>
+        <div class="cartao-valor">
+            <span>Itens com preço</span>
+            <strong th:text="${resumo.itensComPreco()}">0</strong>
+        </div>
+        <div class="cartao-valor">
+            <span>Itens sem preço</span>
+            <strong th:text="${resumo.itensSemPreco()}">0</strong>
+            <small>Não entram no total</small>
+        </div>
+    </section>
+
+    <section class="painel">
+        <div class="painel-topo">
+            <div>
+                <h2>Valor por item</h2>
+                <p>O preço vem do próprio componente; se estiver vazio, do fornecedor preferencial.</p>
+            </div>
+        </div>
+        <div class="tabela-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Componente</th>
+                    <th class="num">Quantidade</th>
+                    <th class="num">Preço unitário</th>
+                    <th class="num">Valor do item</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="i : ${resumo.itens()}">
+                    <td class="codigo" th:text="${i.componente().codigo}"></td>
+                    <td><a class="link-contagem" th:href="@{/componentes/editar/{id}(id=${i.componente().id})}"
+                           th:text="${i.componente().nome}"></a></td>
+                    <td class="num qtd" th:text="${i.componente().quantidade}"></td>
+                    <td class="num">
+                        <span th:if="${i.temPreco()}" th:text="${i.precoFormatado()}"></span>
+                        <span class="sem-preco" th:unless="${i.temPreco()}">sem preço</span>
+                        <small class="subtexto" th:if="${i.temPreco()}" th:text="${i.origem()}"></small>
+                    </td>
+                    <td class="num">
+                        <strong th:if="${i.temPreco()}" th:text="${i.valorFormatado()}"></strong>
+                        <span class="sem-preco" th:unless="${i.temPreco()}">sem preço</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(resumo.itens())}">
+                    <td colspan="5" class="vazio">Nenhum componente cadastrado.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+</body>
+
+</html>

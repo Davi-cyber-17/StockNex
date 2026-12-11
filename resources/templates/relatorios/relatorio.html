@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container">
+    <a class="voltar" th:href="@{/relatorios}">← Voltar para relatórios</a>
+    <section class="cabecalho">
+        <div><span class="sobretitulo">RELATÓRIO</span>
+            <h1 th:text="${tipo.titulo}">Relatório</h1>
+            <p th:text="${tipo.descricao}"></p>
+        </div>
+        <div class="cabecalho-acoes">
+            <a class="botao secundario" th:href="@{|/relatorios/${tipo.slug}/pdf?${consulta}|}">Exportar PDF</a>
+            <a class="botao primario" th:href="@{|/relatorios/${tipo.slug}/excel?${consulta}|}">Exportar Excel</a>
+        </div>
+    </section>
+    <div th:if="${erro}" class="alerta erro" th:text="${erro}"></div>
+
+    <section class="painel">
+        <!-- Filtros: só nos relatórios que usam período -->
+        <form class="filtros-categoria" method="get" th:if="${tipo.usaPeriodo}"
+              th:action="@{/relatorios/{slug}(slug=${tipo.slug})}">
+            <div class="filtro-campo"><label for="de">De</label><input id="de" name="de" type="date" th:value="${de}"></div>
+            <div class="filtro-campo"><label for="ate">Até</label><input id="ate" name="ate" type="date" th:value="${ate}"></div>
+            <div class="filtro-campo" th:if="${tipo.usaTipo}"><label for="tipoMov">Tipo</label>
+                <select id="tipoMov" name="tipoMov">
+                    <option value="">Todos os tipos</option>
+                    <option th:each="t : ${tiposMov}" th:value="${t.name()}"
+                            th:text="${t.name().replace('_', ' ')}" th:selected="${tipoMov == t.name()}"></option>
+                </select></div>
+            <button class="botao secundario" type="submit">Aplicar</button>
+        </form>
+
+        <p class="subtitulo-relatorio" th:if="${!#strings.isEmpty(dados.subtitulo())}" th:text="${dados.subtitulo()}"></p>
+        <ul class="resumo-relatorio" th:unless="${#lists.isEmpty(dados.resumo())}">
+            <li th:each="linha : ${dados.resumo()}" th:text="${linha}"></li>
+        </ul>
+
+        <div class="tabela-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th th:each="coluna : ${dados.colunas()}" th:text="${coluna.titulo()}"
+                        th:classappend="${coluna.numerica()} ? 'num'"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="linha : ${previa}">
+                    <td th:each="celula, st : ${linha}" th:text="${celula}"
+                        th:classappend="${dados.colunas().get(st.index).numerica()} ? 'num'"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(previa)}">
+                    <td th:colspan="${#lists.size(dados.colunas())}" class="vazio">Nenhum registro encontrado.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="ajuda" th:if="${cortou}"
+           th:text="'Mostrando as primeiras ' + ${limitePrevia} + ' de ' + ${dados.totalLinhas()} + ' linhas. Exporte para PDF ou Excel para ver tudo.'"></p>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+</body>
+
+</html>

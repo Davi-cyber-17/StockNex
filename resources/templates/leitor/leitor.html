@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leitor de código | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container" id="leitor" th:data-buscar="@{/leitor/buscar}"
+      th:data-movimentar="@{/leitor/movimentar}" th:data-detalhe="@{/componentes/}">
+    <a class="voltar" th:href="@{/componentes}">← Voltar para componentes</a>
+    <section class="cabecalho">
+        <div><span class="sobretitulo">CELULAR</span>
+            <h1>Leitor de código</h1>
+            <p>Aponte a câmera para o QR code ou para o código de barras da etiqueta e registre entradas e saídas.</p>
+        </div>
+    </section>
+
+    <div class="alerta aviso" id="aviso" hidden><div id="avisoTexto"></div></div>
+
+    <section class="painel">
+        <div class="leitor-camera">
+            <video id="video" playsinline muted></video>
+            <div class="leitor-mira" aria-hidden="true"></div>
+        </div>
+        <div class="leitor-controles">
+            <select id="camera" aria-label="Câmera">
+                <option value="">Câmera traseira (padrão)</option>
+            </select>
+            <button type="button" class="botao primario" id="iniciar">Iniciar câmera</button>
+            <button type="button" class="botao secundario" id="parar" hidden>Parar câmera</button>
+        </div>
+
+        <form id="formManual" class="leitor-manual">
+            <div class="filtro-campo"><label for="textoManual">Ou digite o código (ou use um leitor USB)</label>
+                <input id="textoManual" type="text" autocomplete="off" placeholder="Ex.: R-0001"></div>
+            <button class="botao secundario" type="submit">Buscar</button>
+        </form>
+    </section>
+
+    <section class="painel" id="resultado" hidden>
+        <div class="painel-topo">
+            <div>
+                <h2 id="resCodigo">Código</h2>
+                <p id="resNome"></p>
+            </div>
+            <a class="botao secundario" id="resDetalhe" href="#">Abrir detalhes</a>
+        </div>
+        <dl class="dados-item">
+            <div><dt>Localização</dt><dd id="resLocal">—</dd></div>
+            <div><dt>Estoque atual</dt><dd><strong id="resQuantidade">0</strong> <span id="resSituacao" class="subtexto"></span></dd></div>
+            <div><dt>Mínimo / máximo</dt><dd id="resFaixa">—</dd></div>
+        </dl>
+        <div class="leitor-movimento">
+            <div class="filtro-campo"><label for="quantidade">Quantidade</label>
+                <input id="quantidade" type="number" min="1" max="1000000" step="1" value="1" inputmode="numeric"></div>
+            <button type="button" class="botao primario" id="entrada">Entrada</button>
+            <button type="button" class="botao secundario botao-perigo" id="saida">Saída</button>
+        </div>
+        <div class="alerta" id="resMensagem" hidden><div id="resMensagemTexto"></div></div>
+        <div class="acoes-form"><button type="button" class="botao secundario" id="lerOutro">Ler outro código</button></div>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+<!-- ZXing servido localmente (sem CDN). Veja o README para saber como obter este arquivo. -->
+<script th:src="@{/js/zxing.min.js}" defer></script>
+<script th:src="@{/js/leitor.js}" defer></script>
+</body>
+
+</html>

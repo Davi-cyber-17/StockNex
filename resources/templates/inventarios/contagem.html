@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${inventario.nome} + ' | Inventário | StockNex'">Inventário | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container">
+    <a class="voltar" th:href="@{/inventarios}">← Voltar para inventários</a>
+    <section class="cabecalho">
+        <div><span class="sobretitulo">INVENTÁRIO</span>
+            <h1 th:text="${inventario.nome}">Inventário</h1>
+            <p><span class="selo-status" th:text="${inventario.status.rotulo}"></span>
+                <span th:text="${inventario.tipo.rotulo} + (${inventario.periodicidade != null} ? ' ' + ${inventario.periodicidade.rotulo} : '')"></span>
+                • <span th:text="${inventario.escopoDescricao}"></span>
+                • Data prevista: <span th:text="${inventario.dataPrevistaFormatada}"></span>
+                <span class="selo-vencido" th:if="${vencido}">Vencido</span></p>
+        </div>
+    </section>
+    <div th:if="${sucesso}" class="alerta sucesso" th:text="${sucesso}"></div>
+    <div th:if="${erro}" class="alerta erro" th:text="${erro}"></div>
+
+    <!-- AGENDADO: ainda não começou -->
+    <section class="painel" th:if="${inventario.status.name() == 'AGENDADO'}">
+        <div class="painel-topo">
+            <div>
+                <h2>Contagem ainda não iniciada</h2>
+                <p>Ao iniciar, o sistema monta a lista dos componentes a conferir, conforme o escopo escolhido.</p>
+            </div>
+        </div>
+        <div class="acoes-form">
+            <form method="post" th:action="@{/inventarios/{id}/cancelar(id=${inventario.id})}"
+                  onsubmit="return confirm('Cancelar este inventário? Se for periódico, a série é encerrada.')">
+                <button class="botao secundario" type="submit">Cancelar inventário</button></form>
+            <form method="post" th:action="@{/inventarios/{id}/iniciar(id=${inventario.id})}">
+                <button class="botao primario" type="submit">Iniciar contagem</button></form>
+        </div>
+    </section>
+
+    <!-- EM_CONTAGEM: digitar as quantidades reais -->
+    <section class="painel" th:if="${inventario.status.name() == 'EM_CONTAGEM'}">
+        <div class="painel-topo">
+            <div>
+                <h2>Contagem</h2>
+                <p th:text="${contados} + ' de ' + ${#lists.size(itens)} + ' itens contados. Deixe em branco o que ainda não foi contado.'"></p>
+                <p class="ajuda">Contagem às cegas: o estoque do sistema não aparece aqui, para não influenciar a contagem.</p>
+            </div>
+        </div>
+        <form method="post" th:action="@{/inventarios/{id}/contagem(id=${inventario.id})}">
+            <div class="tabela-wrap">
+                <table class="tabela-vinculos">
+                    <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Componente</th>
+                        <th>Localização</th>
+                        <th>Quantidade contada</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="i : ${itens}">
+                        <td class="codigo" th:text="${i.componente.codigo}"></td>
+                        <td><strong th:text="${i.componente.nome}"></strong></td>
+                        <td th:text="${i.componente.localizacao}"></td>
+                        <td><input type="number" min="0" step="1" th:name="${'contagem_' + i.id}"
+                                   th:value="${i.quantidadeContada}" aria-label="Quantidade contada"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="acoes-form">
+                <button class="botao secundario" type="submit">Salvar contagem</button>
+                <button class="botao primario" type="submit" name="ir" value="divergencias">Salvar e ver divergências</button>
+            </div>
+        </form>
+        <form method="post" th:action="@{/inventarios/{id}/cancelar(id=${inventario.id})}"
+              onsubmit="return confirm('Cancelar este inventário? A contagem digitada será descartada e nada será ajustado.')">
+            <button class="link-excluir" type="submit">Cancelar inventário</button></form>
+    </section>
+
+    <!-- FECHADO: somente leitura, com os ajustes aplicados -->
+    <section class="painel" th:if="${inventario.status.name() == 'FECHADO'}">
+        <div class="painel-topo">
+            <div>
+                <h2>Inventário fechado</h2>
+                <p th:text="'Fechado em ' + ${inventario.fechadoEmFormatado} + '. Os ajustes abaixo foram aplicados ao estoque.'"></p>
+            </div>
+        </div>
+        <div class="tabela-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Componente</th>
+                    <th class="num">Contada</th>
+                    <th class="num">Ajuste aplicado</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="i : ${itens}">
+                    <td class="codigo" th:text="${i.componente.codigo}"></td>
+                    <td th:text="${i.componente.nome}"></td>
+                    <td class="num qtd" th:text="${i.quantidadeContada != null ? i.quantidadeContada : '—'}"></td>
+                    <td class="num">
+                        <span th:if="${i.quantidadeContada == null}" class="sem-preco">não contado</span>
+                        <span th:if="${i.quantidadeContada != null and i.ajusteAplicado == 0}">sem diferença</span>
+                        <strong th:if="${i.ajusteAplicado != null and i.ajusteAplicado != 0}"
+                                th:classappend="${i.ajusteAplicado > 0} ? 'dif-positiva' : 'dif-negativa'"
+                                th:text="${i.ajusteAplicado > 0 ? '+' : ''} + ${i.ajusteAplicado}"></strong>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- CANCELADO -->
+    <section class="painel" th:if="${inventario.status.name() == 'CANCELADO'}">
+        <div class="painel-topo">
+            <div>
+                <h2>Inventário cancelado</h2>
+                <p>Nenhum ajuste foi aplicado ao estoque.</p>
+            </div>
+        </div>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+</body>
+
+</html>

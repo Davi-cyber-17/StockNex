@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+<!-- Fragmento: painel de fornecedores na tela de edição do componente.
+     Usa do modelo: componente, vinculos (lista) e fornecedores (opções do select). -->
+<section class="painel painel-fornecedores" id="fornecedores" th:fragment="painel">
+    <div class="painel-topo">
+        <div>
+            <h2>Fornecedores deste componente</h2>
+            <p>Compare preços e prazos. Só um fornecedor pode ser o preferencial.</p>
+        </div>
+    </div>
+    <div class="tabela-wrap">
+        <table class="tabela-vinculos">
+            <thead>
+            <tr>
+                <th>Fornecedor</th>
+                <th>Preço (R$)</th>
+                <th>Prazo (dias)</th>
+                <th>Link de compra</th>
+                <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="v : ${vinculos}">
+                <td><strong th:text="${v.fornecedor.nome}"></strong>
+                    <span class="selo-preferencial" th:if="${v.preferencial}">Preferencial</span></td>
+                <td><input type="number" name="preco" min="0" step="any" th:form="${'vinculo' + v.id}"
+                           th:value="${v.preco != null ? v.preco.stripTrailingZeros().toPlainString() : ''}" placeholder="sem preço"
+                           aria-label="Preço"></td>
+                <td><input type="number" name="prazoEntregaDias" min="0" step="1" th:form="${'vinculo' + v.id}"
+                           th:value="${v.prazoEntregaDias}" placeholder="—" aria-label="Prazo em dias"></td>
+                <td><input type="text" name="linkCompra" th:form="${'vinculo' + v.id}" th:value="${v.linkCompra}"
+                           placeholder="https://..." aria-label="Link de compra">
+                    <a class="link-contagem" th:if="${v.linkCompra != null}" th:href="${v.linkCompra}" target="_blank"
+                       rel="noopener noreferrer">Abrir link</a></td>
+                <td class="acoes">
+                    <div class="acoes-grupo">
+                        <form th:id="${'vinculo' + v.id}" method="post"
+                              th:action="@{/componentes/{cid}/fornecedores/{vid}/atualizar(cid=${componente.id},vid=${v.id})}">
+                            <button type="submit" class="botao secundario botao-pequeno">Salvar</button></form>
+                        <form th:unless="${v.preferencial}" method="post"
+                              th:action="@{/componentes/{cid}/fornecedores/{vid}/preferencial(cid=${componente.id},vid=${v.id})}">
+                            <button type="submit" class="botao secundario botao-pequeno">Tornar preferencial</button></form>
+                        <form method="post"
+                              th:action="@{/componentes/{cid}/fornecedores/{vid}/remover(cid=${componente.id},vid=${v.id})}"
+                              onsubmit="return confirm('Remover este fornecedor do componente?')">
+                            <button type="submit" class="link-excluir">Remover</button></form>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(vinculos)}">
+                <td colspan="5" class="vazio">Nenhum fornecedor vinculado a este componente.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="titulo-vinculo">Vincular fornecedor</h3>
+    <p class="ajuda" th:if="${#lists.isEmpty(fornecedores)}">Nenhum fornecedor cadastrado. <a class="link-contagem"
+                                                                                              th:href="@{/fornecedores/novo}">Cadastre um fornecedor</a> primeiro.</p>
+    <form class="form-vinculo" method="post" th:unless="${#lists.isEmpty(fornecedores)}"
+          th:action="@{/componentes/{cid}/fornecedores/adicionar(cid=${componente.id})}">
+        <div class="filtro-campo"><label for="novoFornecedor">Fornecedor *</label><select id="novoFornecedor"
+                                                                                          name="fornecedorId">
+            <option value="">— Escolha o fornecedor —</option>
+            <option th:each="f : ${fornecedores}" th:value="${f.id}" th:text="${f.nome}"></option>
+        </select></div>
+        <div class="filtro-campo"><label for="novoPreco">Preço (R$)</label><input id="novoPreco" type="number"
+                                                                                  name="preco" min="0" step="any" placeholder="Ex.: 0.25"></div>
+        <div class="filtro-campo"><label for="novoPrazo">Prazo (dias)</label><input id="novoPrazo" type="number"
+                                                                                    name="prazoEntregaDias" min="0" step="1" placeholder="Ex.: 7"></div>
+        <div class="filtro-campo"><label for="novoLink">Link de compra</label><input id="novoLink" type="text"
+                                                                                     name="linkCompra" placeholder="https://..."></div>
+        <label class="filtro-check"><input type="checkbox" name="preferencial" value="true"> Preferencial</label>
+        <button class="botao primario" type="submit">Vincular</button>
+    </form>
+</section>
+</body>
+
+</html>

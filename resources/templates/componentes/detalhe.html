@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhe do componente | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container" th:with="situacao=${componente.statusEstoque}">
+    <a class="voltar" th:href="@{/componentes}">← Voltar para componentes</a>
+    <section class="cabecalho">
+        <div><span class="sobretitulo">COMPONENTE</span>
+            <h1 th:text="${componente.nome}">Componente</h1>
+            <p><span class="codigo" th:text="${componente.codigo}"></span>
+                <span class="status" th:text="${situacao}"
+                      th:classappend="${situacao == 'Adequado' ? 'status-ok' : (situacao == 'Abaixo do mínimo' ? 'status-baixo' : (situacao == 'Acima do máximo' ? 'status-alto' : ''))}"></span></p>
+        </div>
+        <div class="cabecalho-acoes">
+            <a class="botao secundario" th:href="@{/etiquetas/opcoes(ids=${componente.id})}">Etiqueta</a>
+            <a class="botao secundario" th:href="@{/leitor}">Leitor</a>
+            <a class="botao primario" th:href="@{/componentes/editar/{id}(id=${componente.id})}">Editar</a>
+        </div>
+    </section>
+
+    <section class="cartoes-valor">
+        <div class="cartao-valor destaque"><span>Quantidade em estoque</span>
+            <strong th:text="${componente.quantidade}">0</strong></div>
+        <div class="cartao-valor"><span>Estoque mínimo</span><strong th:text="${componente.estoqueMinimo}">0</strong></div>
+        <div class="cartao-valor"><span>Estoque máximo</span><strong th:text="${componente.estoqueMaximo}">0</strong></div>
+    </section>
+
+    <section class="painel">
+        <div class="painel-topo">
+            <div>
+                <h2>Dados</h2>
+            </div>
+        </div>
+        <dl class="dados-item">
+            <div><dt>Fabricante</dt><dd th:text="${componente.fabricante != null and !componente.fabricante.isBlank() ? componente.fabricante : '—'}"></dd></div>
+            <div><dt>Descrição</dt><dd th:text="${componente.descricao != null and !componente.descricao.isBlank() ? componente.descricao : '—'}"></dd></div>
+            <div><dt>Categoria</dt><dd th:text="${componente.categoria != null ? componente.categoria.nome : '—'}"></dd></div>
+            <div><dt>Localização</dt><dd th:text="${componente.localizacao}"></dd></div>
+            <div><dt>Gaveta</dt><dd th:text="${componente.gaveta != null ? componente.gaveta.caminho : '—'}"></dd></div>
+            <div><dt>Preço unitário</dt><dd th:text="${preco}"></dd></div>
+        </dl>
+    </section>
+
+    <section class="painel">
+        <div class="painel-topo">
+            <div>
+                <h2>Fornecedores</h2>
+            </div>
+        </div>
+        <div class="tabela-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Fornecedor</th>
+                    <th class="num">Preço</th>
+                    <th class="num">Prazo (dias)</th>
+                    <th>Link</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${vinculos}">
+                    <td><strong th:text="${v.fornecedor.nome}"></strong>
+                        <span class="selo-preferencial" th:if="${v.preferencial}">Preferencial</span></td>
+                    <td class="num" th:text="${v.preco != null ? v.preco.stripTrailingZeros().toPlainString() : 'sem preço'}"></td>
+                    <td class="num" th:text="${v.prazoEntregaDias != null ? v.prazoEntregaDias : '—'}"></td>
+                    <td><a class="link-contagem" th:if="${v.linkCompra != null}" th:href="${v.linkCompra}" target="_blank"
+                           rel="noopener noreferrer">Abrir link</a><span th:unless="${v.linkCompra != null}">—</span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(vinculos)}">
+                    <td colspan="4" class="vazio">Nenhum fornecedor vinculado.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="painel">
+        <div class="painel-topo">
+            <div>
+                <h2>Últimas movimentações</h2>
+            </div>
+        </div>
+        <div class="tabela-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Data e hora</th>
+                    <th>Tipo</th>
+                    <th>Origem</th>
+                    <th class="num">Quantidade</th>
+                    <th class="num">Saldo antes</th>
+                    <th class="num">Saldo depois</th>
+                    <th>Observação</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${movimentos}">
+                    <td th:text="${m.dataHora()}"></td>
+                    <td th:text="${m.tipo()}"></td>
+                    <td th:text="${m.origem()}"></td>
+                    <td class="num qtd" th:text="${m.quantidade()}"></td>
+                    <td class="num" th:text="${m.saldoAnterior()}"></td>
+                    <td class="num" th:text="${m.saldoApos()}"></td>
+                    <td th:text="${m.observacao() != null ? m.observacao() : '—'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(movimentos)}">
+                    <td colspan="7" class="vazio">Nenhuma movimentação registrada.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+</body>
+
+</html>

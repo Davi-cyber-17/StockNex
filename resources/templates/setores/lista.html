@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setores | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container">
+    <a class="voltar" th:href="@{/almoxarifado}">← Voltar para o almoxarifado</a>
+    <section class="cabecalho">
+        <div><span class="sobretitulo">ALMOXARIFADO</span>
+            <h1>Setores</h1>
+            <p>Um setor só pode ser excluído se não tiver estantes.</p>
+        </div>
+        <div class="cabecalho-acoes"><a class="botao primario" th:href="@{/setores/novo}">＋ Novo setor</a></div>
+    </section>
+    <div th:if="${sucesso}" class="alerta sucesso" th:text="${sucesso}"></div>
+    <div th:if="${erro}" class="alerta erro" th:text="${erro}"></div>
+    <section class="painel">
+        <div class="painel-topo">
+            <div>
+                <h2>Lista de setores</h2>
+            </div>
+        </div>
+        <div class="tabela-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Setor</th>
+                    <th class="num">Estantes</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${setores}">
+                    <td><strong th:text="${item.nome}"></strong></td>
+                    <td class="num qtd" th:text="${quantidades.getOrDefault(item.id, 0L)}">0</td>
+                    <td class="acoes">
+                        <div class="acoes-grupo"><a th:href="@{/setores/editar/{id}(id=${item.id})}"><svg viewBox="0 0 24 24"
+                                                                                                          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                                                                          aria-hidden="true">
+                            <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" />
+                            <path d="M13.5 6.5l4 4" />
+                        </svg>Editar</a>
+                            <form th:action="@{/setores/excluir/{id}(id=${item.id})}" method="post"
+                                  onsubmit="return confirm('Deseja realmente excluir este setor?')"><button type="submit"
+                                                                                                            class="link-excluir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                                                                                                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+                            </svg>Excluir</button></form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(setores)}">
+                    <td colspan="3" class="vazio">Nenhum setor cadastrado. Clique em “Novo setor” para começar.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+</body>
+
+</html>

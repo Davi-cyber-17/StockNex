@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ação em lote | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container">
+    <a class="voltar" th:href="@{/componentes}">← Voltar para componentes</a>
+    <section class="cabecalho">
+        <div><span class="sobretitulo">AÇÃO EM LOTE</span>
+            <h1 th:if="${acao == 'local'}">Mudar local</h1>
+            <h1 th:if="${acao == 'categoria'}">Mudar categoria</h1>
+            <h1 th:if="${acao == 'excluir'}">Excluir componentes</h1>
+            <p th:text="${#lists.size(componentes)} + ' componente(s) selecionado(s). Confira a lista e confirme.'"></p>
+        </div>
+    </section>
+    <div th:if="${erro}" class="alerta erro" th:text="${erro}"></div>
+
+    <section class="painel">
+        <div class="painel-topo">
+            <div>
+                <h2>Componentes selecionados</h2>
+            </div>
+        </div>
+        <div class="tabela-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Componente</th>
+                    <th>Localização atual</th>
+                    <th>Categoria atual</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${componentes}">
+                    <td class="codigo" th:text="${c.codigo}"></td>
+                    <td><strong th:text="${c.nome}"></strong></td>
+                    <td th:text="${c.localizacao}"></td>
+                    <td th:text="${c.categoria != null ? c.categoria.nome : '—'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(componentes)}">
+                    <td colspan="4" class="vazio">Nenhum dos componentes selecionados foi encontrado.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Exclusão: mostra antes o que ficaria bloqueado -->
+        <div th:if="${acao == 'excluir'}">
+            <p class="ajuda"
+               th:text="${livres} + ' componente(s) serão excluídos, junto com o histórico de movimentações deles. Isso não pode ser desfeito.'"></p>
+            <div class="alerta aviso" th:unless="${#lists.isEmpty(bloqueados)}">
+                <div>
+                    <strong th:text="${#lists.size(bloqueados)} + ' componente(s) NÃO podem ser excluídos:'"></strong>
+                    <ul class="lista-simples">
+                        <li th:each="b : ${bloqueados}" th:text="${b.codigo()} + ' — ' + ${b.nome()} + ': ' + ${b.motivo()}"></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- A pergunta de confirmação só existe na exclusão (atributo data-confirmar) -->
+        <form method="post" th:action="@{/componentes/lote/executar}"
+              th:data-confirmar="${acao == 'excluir'} ? ('Excluir ' + ${livres} + ' componente(s)? Isso não pode ser desfeito.') : null"
+              onsubmit="return !this.dataset.confirmar || confirm(this.dataset.confirmar)">
+            <input type="hidden" name="acao" th:value="${acao}">
+            <input type="hidden" name="ids" th:each="c : ${componentes}" th:value="${c.id}">
+
+            <div class="form-vinculo" th:if="${acao == 'local'}">
+                <div class="filtro-campo"><label for="gavetaId">Gaveta (localização estruturada)</label><select id="gavetaId"
+                                                                                                                name="gavetaId">
+                    <option value="">— Sem gaveta (usar só o texto) —</option>
+                    <option th:each="g : ${gavetas}" th:value="${g.id}" th:text="${g.caminho}"></option>
+                </select></div>
+                <div class="filtro-campo"><label for="localizacao">Ou texto da localização</label><input id="localizacao"
+                                                                                                         name="localizacao" type="text" maxlength="150" placeholder="Ex.: Armário 2, caixa 5"></div>
+            </div>
+            <p class="ajuda" th:if="${acao == 'local'}">Com gaveta, a localização vira o caminho dela. Só com texto, a gaveta
+                dos componentes é removida.</p>
+
+            <div class="form-vinculo" th:if="${acao == 'categoria'}">
+                <div class="filtro-campo"><label for="categoriaId">Nova categoria *</label><select id="categoriaId"
+                                                                                                   name="categoriaId">
+                    <option value="">— Escolha —</option>
+                    <option value="0">Sem categoria (remover a categoria)</option>
+                    <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nome}"></option>
+                </select></div>
+            </div>
+
+            <div class="acoes-form">
+                <a class="botao secundario" th:href="@{/componentes}">Cancelar</a>
+                <button class="botao primario" type="submit"
+                        th:disabled="${#lists.isEmpty(componentes) or (acao == 'excluir' and livres == 0)}"
+                        th:text="${acao == 'excluir' ? 'Excluir componentes' : 'Confirmar'}">Confirmar</button>
+            </div>
+        </form>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+</body>
+
+</html>

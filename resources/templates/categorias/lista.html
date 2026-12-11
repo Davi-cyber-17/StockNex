@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorias | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container">
+    <a class="voltar" th:href="@{/componentes}">← Voltar para componentes</a>
+    <section class="cabecalho">
+        <div><span class="sobretitulo">CADASTRO</span>
+            <h1>Categorias</h1>
+            <p>Organize os componentes por tipo (resistor, capacitor, CI...).</p>
+        </div>
+        <div class="cabecalho-acoes"><a class="botao primario" th:href="@{/categorias/novo}">＋ Nova categoria</a></div>
+    </section>
+    <div th:if="${sucesso}" class="alerta sucesso" th:text="${sucesso}"></div>
+    <div th:if="${erro}" class="alerta erro" th:text="${erro}"></div>
+    <section class="painel">
+        <div class="painel-topo">
+            <div>
+                <h2>Lista de categorias</h2>
+                <p>Uma categoria só pode ser excluída se nenhum componente a estiver usando.</p>
+            </div>
+        </div>
+        <div class="tabela-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Descrição</th>
+                    <th class="num">Componentes</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="cat : ${categorias}">
+                    <td><strong th:text="${cat.nome}"></strong></td>
+                    <td th:text="${cat.descricao}"></td>
+                    <td class="num qtd"><a class="link-contagem" th:href="@{/componentes(categoriaId=${cat.id})}"
+                                           th:text="${quantidades.getOrDefault(cat.id, 0L)}">0</a></td>
+                    <td class="acoes">
+                        <div class="acoes-grupo"><a th:href="@{/categorias/editar/{id}(id=${cat.id})}"><svg viewBox="0 0 24 24"
+                                                                                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                                                                            aria-hidden="true">
+                            <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" />
+                            <path d="M13.5 6.5l4 4" />
+                        </svg>Editar</a>
+                            <form th:action="@{/categorias/excluir/{id}(id=${cat.id})}" method="post"
+                                  onsubmit="return confirm('Deseja realmente excluir esta categoria?')"><button type="submit"
+                                                                                                                class="link-excluir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                                                                                                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+                            </svg>Excluir</button></form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(categorias)}">
+                    <td colspan="4" class="vazio">Nenhuma categoria cadastrada. Clique em “Nova categoria” para começar.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+</body>
+
+</html>

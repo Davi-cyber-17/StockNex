@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráficos | StockNex</title>
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" th:href="@{/img/favicon-32.png}">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/img/favicon-16.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/tema.js}"></script>
+</head>
+
+<body>
+<header class="topo">
+    <div class="marca"><a class="marca-link" th:href="@{/}" aria-label="StockNex — página inicial"><img class="marca-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="StockNex"><img class="marca-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"></a><span class="marca-sistema">Gestão inteligente de estoque e componentes</span></div><span class="topo-legenda">Estoque • Componentes • Almoxarifado</span>
+</header>
+<main class="container">
+    <a class="voltar" th:href="@{/relatorios}">← Voltar para relatórios</a>
+    <section class="cabecalho">
+        <div><span class="sobretitulo">VISUALIZAÇÃO</span>
+            <h1>Gráficos</h1>
+            <p>Estoque por categoria, itens mais movimentados e consumo por mês.</p>
+        </div>
+    </section>
+
+    <section class="grade-graficos">
+        <article class="cartao-grafico">
+            <header>
+                <div><h2>Estoque por categoria</h2>
+                    <p>Soma das quantidades dos componentes de cada categoria.</p></div>
+            </header>
+            <div class="area-grafico"><canvas th:data-url="@{/graficos/dados/estoque-por-categoria}" data-tipo="categoria"
+                                              role="img" aria-label="Gráfico de barras: estoque por categoria"></canvas></div>
+            <p class="grafico-vazio" hidden></p>
+        </article>
+
+        <article class="cartao-grafico">
+            <header>
+                <div><h2>Itens mais movimentados</h2>
+                    <p>Os 10 componentes com mais movimentações.</p></div>
+                <label class="seletor-grafico">Período
+                    <select data-parametro="dias">
+                        <option value="30">Últimos 30 dias</option>
+                        <option value="90" selected>Últimos 90 dias</option>
+                        <option value="365">Último ano</option>
+                    </select></label>
+            </header>
+            <div class="area-grafico"><canvas th:data-url="@{/graficos/dados/mais-movimentados}" data-tipo="movimentados"
+                                              role="img" aria-label="Gráfico de barras: itens mais movimentados"></canvas></div>
+            <p class="grafico-vazio" hidden></p>
+        </article>
+
+        <article class="cartao-grafico cartao-grafico-largo">
+            <header>
+                <div><h2>Consumo por mês</h2>
+                    <p>Saídas e baixas de BOM somadas em cada mês. Meses sem consumo aparecem com zero.</p></div>
+                <label class="seletor-grafico">Período
+                    <select data-parametro="meses">
+                        <option value="6">Últimos 6 meses</option>
+                        <option value="12" selected>Últimos 12 meses</option>
+                        <option value="24">Últimos 24 meses</option>
+                    </select></label>
+            </header>
+            <div class="area-grafico"><canvas th:data-url="@{/graficos/dados/consumo-mensal}" data-tipo="consumo"
+                                              role="img" aria-label="Gráfico de linha: consumo por mês"></canvas></div>
+            <p class="grafico-vazio" hidden></p>
+        </article>
+    </section>
+    <footer><img class="rodape-logo logo-clara" th:src="@{/img/stocknex-logo.png}" alt="" aria-hidden="true"><img class="rodape-logo logo-escura" th:src="@{/img/stocknex-logo-escura.png}" alt="" aria-hidden="true"><span>StockNex • Gestão inteligente de estoque e componentes</span></footer>
+</main>
+<!-- Chart.js servido localmente (sem CDN). Veja o README para saber como obter este arquivo. -->
+<script th:src="@{/js/chart.umd.min.js}" defer></script>
+<script th:src="@{/js/graficos.js}" defer></script>
+</body>
+
+</html>
